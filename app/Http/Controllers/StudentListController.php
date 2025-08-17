@@ -10,7 +10,7 @@ use App\Models\Program;
 use Barryvdh\DomPDF\Facade\Pdf;
 use App\Exports\StudentExport;
 use Maatwebsite\Excel\Facades\Excel;
-
+use Mpdf\Mpdf;
 class StudentListController extends Controller
 {
         public function index(Request $request){
@@ -78,35 +78,40 @@ class StudentListController extends Controller
         $to = $request->input('to');
         $selectedProgramId = $request->input('program_id');
 
-        // Query students with same filters as index()
-        $query = Student::with(['academicYear', 'nationality', 'studentType']);
-
-        if ($selectedYearId) {
-            $query->where('academic_year_id', $selectedYearId);
-        }
-
-        if ($from) {
-            $query->whereDate('created_at', '>=', $from);
-        }
-
-        if ($to) {
-            $query->whereDate('created_at', '<=', $to);
-        }
-
-        if ($selectedProgramId) {
-            $query->where('program_id', $selectedProgramId);
-        }
-
+        $query = Student::with(['academicYear', 'nationality', 'studentType',]);
+        
+        if ($selectedYearId) $query->where('academic_year_id', $selectedYearId);
+        if ($from) $query->whereDate('created_at', '>=', $from);
+        if ($to) $query->whereDate('created_at', '<=', $to);
+        if ($selectedProgramId) $query->where('program_id', $selectedProgramId);
+    
         $students = $query->get();
+        $academicyear=AcdemicYear::findOrFail($selectedYearId);
+        $html = view('studentlist.pdf', compact('students', 'academicyear'))->render();
 
-        // Pass data to a dedicated PDF view
-        $pdf = Pdf::loadView('studentlist.pdf', [
-            'students' => $students
-        ])->setPaper('a4', 'landscape');
+        // Clean invalid chars
+        $html = mb_convert_encoding($html, 'UTF-8', 'UTF-8');  
 
-        // Download file
-        return $pdf->download('student_report.pdf');
+        $mpf = new \Mpdf\Mpdf([
+            'mode' => 'utf-8',
+            'default_font' => 'khmeros',
+            'format' => 'A4-L',
+            'margin_left' => 10,
+            'margin_right' => 10,
+            'margin_top' => 10,
+            'margin_bottom' => 10,
+            'tempDir' => storage_path('app/mpdf_tmp'),
+        ]);
+
+        $mpf->SetDisplayMode('fullpage');
+
+        $mpf->WriteHTML($html);
+
+        return response($mpf->Output('studentlist.pdf', 'I'))
+            ->header('Content-Type', 'application/pdf');
     }
+
+
    // Export Excel
     public function exportExcel(Request $request){
         $selectedYearId = $request->input('academic_year_id');

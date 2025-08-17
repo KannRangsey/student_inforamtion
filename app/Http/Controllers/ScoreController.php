@@ -166,36 +166,37 @@ class ScoreController extends Controller
             'students'
         ));
 }
-   public function exportPdf(Request $request){
-    $academicYearId = $request->input('academic_year_id');
-    $programId = $request->input('program_id');
-    $from = $request->input('from');
-    $to = $request->input('to');
+    public function exportPdf(Request $request){
+        $academicYearId = $request->input('academic_year_id');
+        $programId = $request->input('program_id');
+        $from = $request->input('from');
+        $to = $request->input('to');
 
-    $selectedAcademicYear = AcademicYear::findOrFail($academicYearId);
+        $selectedAcademicYear = AcademicYear::findOrFail($academicYearId);
 
-    $studentsQuery = Student::query();
+        $studentsQuery = Student::query();
 
-    if ($programId) {
-        $studentsQuery->where('program_id', $programId);
+        if ($programId) {
+            $studentsQuery->where('program_id', $programId);
+        }
+
+        if ($from && $to) {
+            $studentsQuery->whereBetween('enrollment_date', [$from, $to]);
+        }
+
+        $students = $studentsQuery->with(['scores' => function ($query) use ($academicYearId) {
+            $query->where('academic_year_id', $academicYearId);
+        }])->get();
+        
+
+        $pdf = PDF::loadView('Score.pdf', [
+            'students' => $students,
+            'selectedAcademicYear' => $selectedAcademicYear,
+        ])->setPaper('a4', 'landscape');
+
+        return $pdf->stream('student_results.pdf');
     }
-
-    if ($from && $to) {
-        $studentsQuery->whereBetween('enrollment_date', [$from, $to]);
-    }
-
-    $students = $studentsQuery->with(['scores' => function ($query) use ($academicYearId) {
-        $query->where('academic_year_id', $academicYearId);
-    }])->get();
-
-    $pdf = PDF::loadView('Score.pdf', [
-        'students' => $students,
-        'selectedAcademicYear' => $selectedAcademicYear,
-    ])->setPaper('a4', 'landscape');
-
-    return $pdf->stream('student_results.pdf');
-}
-   
+    
 }
 
 

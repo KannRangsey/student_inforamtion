@@ -130,7 +130,7 @@
                 @endphp
                 <tr>
                     <td>{{ $key + 1 }}</td>
-                    <td style="text-align: left;">{{ $student->NameEN }}</td>
+                    <td style="text-align: left;font-family: 'khmeros';">{{ $student->NameKH }}</td>
                     <td>{{ ucfirst($student->gender) }}</td>
                     <td>{{ $word }}</td>
                     <td>{{ $excel }}</td>

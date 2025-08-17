@@ -9,10 +9,15 @@
         th, td { border: 1px solid black; padding: 5px; text-align: left; }
         th { background-color: #f2f2f2; }
         h2 { text-align: center; margin-bottom: 20px; }
+        .logo { width: 200px; height: 50px; margin-bottom: 20px; }
     </style>
 </head>
 <body>
+    <img src="{{ public_path('vendor/adminlte/dist/img/logo1.png') }}" class="logo">
     <h2>Student Report</h2>
+    <!-- @foreach($academicyear as $years)
+        <h4>Academic Year: {{ $academicyear->year }}</h4>
+    @endforeach -->
     <table>
         <thead>
             <tr>
@@ -31,7 +36,7 @@
             @foreach($students as $index => $student)
                 <tr>
                     <td>{{ $index + 1 }}</td>
-                    <td>{{ $student->NameKH }}</td>
+                    <td style="font-family: 'khmeros';">{{ $student->NameKH }}</td>
                     <td>{{ $student->NameEN }}</td>
                     <td>{{ ucfirst($student->gender) }}</td>
                     <td>{{ optional($student->date_of_birth)->format('Y-m-d') }}</td>

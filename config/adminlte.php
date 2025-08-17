@@ -463,7 +463,23 @@ return [
             'onclick' => "event.preventDefault(); document.getElementById('logout-form').submit();",
         ],
 
-        
+        //language
+        [
+            'text' => 'Language',
+            'icon' => 'fas fa-language',
+            'submenu' => [
+                [
+                    'text' => 'English',
+                    'url' => '#',
+                ],
+                [
+                    'text' => 'Khmer',
+                    'icon' => 'fas fa-language',
+                    'url' => '#',
+                ],
+            ]
+
+        ]
     ],
 
     /*
